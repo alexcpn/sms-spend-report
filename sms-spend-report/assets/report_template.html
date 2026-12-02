@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Household spend from SMS</title>
+<style>
+.viz-root{color-scheme:light;--surface-0:#f6f6f4;--surface-1:#ffffff;--text-primary:#191919;--text-secondary:#666666;--grid:#e6e6e6;--series-1:#257de0;--series-2:#f47230;--c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac;--c6:#008a17;--c7:#6a4ce2;--c8:#ec4647;--p1:#257de0;--p2:#ec4647;--p3:#6a4ce2;--p4:#00b894;--p5:#f2a600;--p6:#ee7fac;--series-muted:#a9c9f0;--warn:#b35c00;
+font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--surface-0);color:var(--text-primary);margin:0;min-height:100vh}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface-0:#111;--surface-1:#191919;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#2c2c2c;--series-1:#338ced;--series-2:#e76624;--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;--c6:#0aac23;--c7:#9887ef;--c8:#eb6263;--p1:#338ced;--p2:#eb6263;--p3:#9887ef;--p4:#00a888;--p5:#d28e05;--p6:#e24d8b;--series-muted:#1f4f86;--warn:#f0a050}}
+body{margin:0}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:0 0 12px}
+.sub{color:var(--text-secondary);margin:0 0 22px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.tile,.card{background:var(--surface-1);border-radius:12px;padding:16px 18px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.tile .k{color:var(--text-secondary);font-size:13px}.tile .v{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px}.tile .n{color:var(--text-secondary);font-size:12px}
+.card{margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:820px){.grid2,.allocgrid{grid-template-columns:1fr!important}}
+svg text{fill:var(--text-secondary);font-size:11px}
+.bar{fill:var(--series-1)}.bar.muted{fill:var(--series-muted)}.bar:hover,.hl{opacity:.8}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--text-secondary);margin-bottom:6px}.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.crow{display:grid;grid-template-columns:200px 1fr 90px;align-items:center;gap:10px;padding:3px 4px;border-radius:6px;cursor:pointer}
+.crow:hover,.crow.sel{background:var(--grid)}.crow .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .track{height:12px}.crow .fill{height:12px;background:var(--series-1);border-radius:0 4px 4px 0;min-width:2px}
+.crow .amt{text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--grid)}th{color:var(--text-secondary);font-weight:500;font-size:12px}td.r,th.r{text-align:right}
+.scroll{max-height:460px;overflow:auto}
+.note{color:var(--text-secondary);font-size:13px}.flag{border-left:3px solid var(--warn);padding:4px 10px;margin:8px 0}
+#tip{position:fixed;pointer-events:none;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--grid);border-radius:8px;padding:6px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;z-index:9}
+input,select,button{font:inherit;padding:5px 8px;border-radius:6px;border:1px solid var(--grid);background:var(--surface-1);color:var(--text-primary)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+</style></head>
+<body class="viz-root"><main>
+<h1>Household spend, from bank &amp; card SMS</h1>
+<p class="sub" id="period"></p>
+<div class="tiles" id="tiles"></div>
+
+<div class="card"><h2>Spending per month vs income</h2>
+<div class="legend" id="leg1"></div>
+<svg id="monthly" width="100%" height="320" role="img" aria-label="Monthly spending bar chart"></svg></div>
+
+<div class="card"><h2>Where the money went (12 months)</h2>
+<div style="display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:center" class="allocgrid">
+<svg id="pie" width="300" height="300" viewBox="0 0 300 300" role="img" aria-label="Donut chart of where income went"></svg>
+<div><table id="alloc"><thead><tr><th>Use</th><th class="r">₹</th><th class="r">% of income</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+<p class="note" id="allocnote"></p></div></div>
+<h2 style="margin-top:18px">Cash &amp; liquid funds today</h2>
+<table id="cash"><thead><tr><th>Where</th><th class="r">₹</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+<p class="note" id="cashnote"></p>
+<h2 style="margin-top:18px">Investments</h2>
+<table id="inv"><thead><tr><th>Where</th><th class="r">Put in</th><th class="r">Taken out</th><th class="r">Net</th></tr></thead><tbody></tbody></table>
+<p class="note" id="invnote"></p></div>
+
+<div class="card"><h2>Shopping vs monthly budget</h2>
+<div class="legend"><span><span class="sw" style="background:var(--series-1)"></span>Shopping (Amazon, clothes, home, local shops)</span><span><span class="sw" style="background:var(--text-secondary);height:2px;vertical-align:3px"></span>Budget</span></div>
+<svg id="shop" width="100%" height="240" role="img" aria-label="Monthly shopping bars against a budget line"></svg>
+<p class="note" id="shopnote"></p></div>
+
+<div class="grid2">
+<div class="card"><h2>Where it went (by category)</h2><p class="note">Click a category to filter the transaction list.</p><div id="cats"></div></div>
+<div class="card"><h2>Top 25 payees</h2><div class="scroll"><table id="merch"><thead><tr><th>Payee</th><th>Category</th><th class="r">Txns</th><th class="r">₹ total</th></tr></thead><tbody></tbody></table></div></div>
+</div>
+
+<div class="card"><h2>Not counted as spending (money moved)</h2><table id="moves"><thead><tr><th>Type</th><th class="r">Txns</th><th class="r">₹ total</th></tr></thead><tbody></tbody></table>
+<p class="note">Excluded so nothing is counted twice: credit-card bills are excluded because the card purchases are already counted one by one; wallet and FASTag top-ups are excluded because the individual payments are counted.</p></div>
+
+<div class="card"><h2>Things to check</h2><div id="flags"></div></div>
+
+<div class="card"><h2>All counted transactions</h2>
+<div class="filters"><input id="q" placeholder="Search payee…"><select id="fc"><option value="">All categories</option></select><button id="clr">Clear</button><span class="note" id="cnt"></span></div>
+<div class="scroll"><table id="tx"><thead><tr><th>Date</th><th>Payee</th><th>Category</th><th>Via</th><th class="r">₹</th></tr></thead><tbody></tbody></table></div></div>
+<p class="note">Generated locally from SMS on the phone. Heuristic parsing: treat the figures as estimates, not a ledger. Cash spending and payments without SMS alerts are not included.</p>
+</main><div id="tip"></div>
+<script>
+const D=/*DATA*/null;
+const inr=v=>(v<0?'−':'')+'₹'+Math.abs(Math.round(v)).toLocaleString('en-IN');
+const short=v=>v>=1e5?'₹'+(v/1e5).toFixed(v>=1e6?0:1)+'L':v>=1e3?'₹'+Math.round(v/1e3)+'k':'₹'+v;
+const mname=m=>new Date(m+'-01').toLocaleString('en',{month:'short',year:'2-digit'});
+const tip=document.getElementById('tip');
+function showTip(e,h){tip.innerHTML=h;tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px'}
+function hideTip(){tip.style.display='none'}
+const total=Object.values(D.monthly).reduce((a,b)=>a+b,0), living=Object.values(D.monthly_living).reduce((a,b)=>a+b,0);
+const n=D.months.length;
+document.getElementById('period').textContent=`${mname(D.months[0])} – ${mname(D.months[n-1])} · ${n} months · ${D.tx.length} transactions counted`;
+const cat=c=>(D.cats.find(x=>x[0]==c)||[0,0])[1];
+const INC=D.months.reduce((a,m)=>a+D.income_norm[m],0),FAM=D.months.reduce((a,m)=>a+D.family[m],0);
+const tiles=[['Inflow / month',inr(INC/n),D.income_desc],['Spending / month',inr(total/n),`${inr(total)} over ${n} months`],['Family &amp; fees / month',inr(FAM/n),D.family_desc],['Surplus / month',inr((INC-total-FAM)/n),`${Math.round(100*(total+FAM)/INC)}% of inflow spent`],['Cash &amp; liquid now',inr(D.cash.reduce((a,c)=>a+c[1],0)),`≈ ${(D.cash.reduce((a,c)=>a+c[1],0)/((total+FAM)/n)).toFixed(1)} months of outflow`]].filter(t=>t[0]!=='Cash &amp; liquid now'||D.cash.length);
+document.getElementById('tiles').innerHTML=tiles.map(t=>`<div class="tile"><div class="k">${t[0]}</div><div class="v">${t[1]}</div><div class="n">${t[2]}</div></div>`).join('');
+// stacked monthly bars by group (fixed colour per group), optional income line
+const PAL=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)','url(#h45)','url(#h135)','var(--c7)','var(--c8)'];
+const SWC=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)','repeating-linear-gradient(45deg,var(--c7) 0 3px,var(--surface-1) 3px 5px)','repeating-linear-gradient(135deg,var(--c7) 0 3px,var(--surface-1) 3px 5px)','var(--c7)','var(--c8)'];
+const COL=D.groups.map((g,i)=>PAL[i]),SW=D.groups.map((g,i)=>SWC[i]);
+const DEFS=`<defs><pattern id="h45" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--c7)"/><rect width="2" height="6" fill="var(--surface-1)"/></pattern><pattern id="h135" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect width="6" height="6" fill="var(--c7)"/><rect width="2" height="6" fill="var(--surface-1)"/></pattern></defs>`;
+function legend(id,k,line){document.getElementById(id).innerHTML=(line?`<span><span class="sw" style="background:var(--text-primary);height:3px;vertical-align:3px"></span>Normalised income</span>`:'')+D.groups.slice(0,k).map((g,i)=>`<span><span class="sw" style="background:${SW[i]}"></span>${g}</span>`).join('')}
+function stacked(id,k,withIncome){const svg=document.getElementById(id),W=svg.clientWidth||900,H=+svg.getAttribute('height'),P={l:52,r:withIncome?62:10,t:14,b:26};
+ const rows=D.months.map(m=>{const v=D.gm[m].slice();if(k>v.length)v.push(D.family[m]);return v});
+ const tot=rows.map(r=>r.reduce((a,b)=>a+b,0)),inc=D.months.map(m=>D.income_norm[m]);
+ const max=Math.max(...tot,...(withIncome?inc:[0])),step=1e5,top=Math.ceil(max/step)*step,y=v=>P.t+(H-P.t-P.b)*(1-v/top),bw=(W-P.l-P.r)/n;let s=DEFS;
+ for(let v=0;v<=top;v+=step)s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${P.l-6}" y="${y(v)+4}" text-anchor="end">${short(v)}</text>`;
+ rows.forEach((r,i)=>{const x=P.l+i*bw+bw*.18,w=bw*.64;let acc=0;const last=r.reduce((li,v,j)=>v>0?j:li,-1);
+  r.forEach((v,j)=>{if(v<=0)return;const y0=y(acc),y1=y(acc+v);acc+=v;const h=y0-y1;const gap=acc<tot[i]?1:0;
+   const top_=y1+gap,ht=Math.max(h-gap- (j===0?0:1),0.5);
+   const d=j===last&&ht>4?`M${x},${top_+ht}V${top_+4}q0,-4 4,-4h${w-8}q4,0 4,4V${top_+ht}z`:`M${x},${top_+ht}V${top_}h${w}V${top_+ht}z`;
+   s+=`<path d="${d}" fill="${COL[j]}" class="seg" data-i="${i}" data-j="${j}"/>`;});
+  s+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${mname(D.months[i])}</text>`;});
+ if(withIncome){const pts=inc.map((v,i)=>`${P.l+i*bw+bw/2},${y(v)}`);s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--text-primary)" stroke-width="2"/>`;
+  inc.forEach((v,i)=>{s+=`<circle cx="${P.l+i*bw+bw/2}" cy="${y(v)}" r="4" fill="var(--text-primary)" stroke="var(--surface-1)" stroke-width="2" class="seg" data-i="${i}" data-j="inc"/>`});
+  s+=`<text x="${W-P.r+6}" y="${y(inc[n-1])+4}" style="fill:var(--text-primary)">Income</text>`;}
+ svg.innerHTML=s;
+ svg.querySelectorAll('.seg').forEach(el=>{const i=+el.dataset.i,j=el.dataset.j,m=D.months[i];
+  el.onmousemove=e=>{svg.querySelectorAll('.seg').forEach(o=>o.style.opacity=(o.dataset.i==i?1:.45));
+   const r=rows[i],lines=r.map((v,q)=>v>0?`<div style="display:flex;gap:8px;justify-content:space-between${q==j?';font-weight:650':''}"><span><span class="sw" style="background:${SW[q]}"></span>${D.groups[q]}</span><span>${inr(v)}</span></div>`:'').join('');
+   showTip(e,`<b>${mname(m)}</b>${lines}<div style="border-top:1px solid var(--grid);margin-top:4px;padding-top:4px;display:flex;justify-content:space-between;gap:8px"><b>${withIncome?'Outflow':'Spending'}</b><b>${inr(tot[i])}</b></div>`+(withIncome?`<div style="display:flex;justify-content:space-between;gap:8px"><span>Income${D.salary_filled.includes(m)?' (salary est.)':''}</span><span>${inr(inc[i])}</span></div><div style="display:flex;justify-content:space-between;gap:8px"><span>${inc[i]>=tot[i]?'Surplus':'Deficit'}</span><span>${inr(inc[i]-tot[i])}</span></div>`:''))};
+  el.onmouseleave=()=>{hideTip();svg.querySelectorAll('.seg').forEach(o=>o.style.opacity=1)}});}
+legend('leg1',D.groups.length,true);stacked('monthly',D.groups.length,true);
+// categories
+const cmax=D.cats[0][1];
+document.getElementById('cats').innerHTML=D.cats.map(c=>`<div class="crow" data-c="${c[0]}"><span class="lbl">${c[0]}</span><span class="track"><div class="fill" style="width:${100*c[1]/cmax}%"></div></span><span class="amt">${short(c[1])}</span></div>`).join('');
+document.querySelectorAll('.crow').forEach(r=>{const c=D.cats.find(x=>x[0]==r.dataset.c);r.onmousemove=e=>showTip(e,`<b>${c[0]}</b><br>${inr(c[1])} · ${c[2]} txns<br>${(100*c[1]/total).toFixed(1)}% of outflow · ${inr(c[1]/n)}/month`);r.onmouseleave=hideTip;r.onclick=()=>{fc.value=fc.value==c[0]?'':c[0];render()}});
+document.querySelector('#merch tbody').innerHTML=D.merchants.map(m=>`<tr><td>${m[0]}</td><td>${m[3]}</td><td class="r">${m[2]}</td><td class="r">${inr(m[1])}</td></tr>`).join('');
+document.querySelector('#moves tbody').innerHTML=D.moves.map(m=>`<tr><td>${m[0]}</td><td class="r">${m[2]}</td><td class="r">${inr(m[1])}</td></tr>`).join('');
+(function(){const A=D.alloc,I=D.alloc_income,S=A.reduce((a,b)=>a+b[1],0),svg=document.getElementById('pie'),cx=150,cy=150,R=130,r=78;let a0=-Math.PI/2,h='';
+A.forEach((x,i)=>{if(x[1]<=0)return;const a1=a0+2*Math.PI*x[1]/S,lg=a1-a0>Math.PI?1:0,p=(a,rr)=>`${cx+rr*Math.cos(a)},${cy+rr*Math.sin(a)}`;
+ h+=`<path class="sl" data-i="${i}" d="M${p(a0,R)}A${R},${R} 0 ${lg} 1 ${p(a1,R)}L${p(a1,r)}A${r},${r} 0 ${lg} 0 ${p(a0,r)}z" fill="${x[2]}" stroke="var(--surface-1)" stroke-width="2"/>`;a0=a1;});
+h+=`<text x="150" y="144" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px">spent of income</text><text x="150" y="168" text-anchor="middle" style="fill:var(--text-primary);font-size:24px;font-weight:650">${Math.round(100*(A[0][1]+A[1][1])/I)}%</text>`;
+svg.innerHTML=h;
+svg.querySelectorAll('.sl').forEach(el=>{const x=A[+el.dataset.i];el.onmousemove=e=>{svg.querySelectorAll('.sl').forEach(o=>o.style.opacity=o===el?1:.45);showTip(e,`<b>${x[0]}</b><br>${inr(x[1])} · ${Math.round(100*x[1]/I)}% of income`)};el.onmouseleave=()=>{hideTip();svg.querySelectorAll('.sl').forEach(o=>o.style.opacity=1)}});
+document.querySelector('#alloc tbody').innerHTML=A.map(x=>`<tr><td><span class="sw" style="background:${x[2]}"></span>${x[0]}</td><td class="r">${inr(x[1])}</td><td class="r">${Math.round(100*x[1]/I)}%</td></tr>`).join('');
+document.querySelector('#alloc tfoot').innerHTML=`<tr style="font-weight:600"><td>Total (income + one-off receipts)</td><td class="r">${inr(S)}</td><td class="r">${Math.round(100*S/I)}%</td></tr>`;
+document.getElementById('allocnote').innerHTML=`Income (normalised) ${inr(I)}`+(D.receipts.length?` + one-off receipts ${D.receipts.map(r=>r[0]+' '+inr(r[1])).join(', ')}`:'')+` = ${inr(D.alloc_sources)} available. Percentages are of income, so together they can exceed 100% when one-offs (like the car sale) paid for part of it.<br><b>Added to savings this year</b> is this year's flow only (estimated). Your total cash &amp; liquid today is <b>${inr(D.cash.reduce((a,c)=>a+c[1],0))}</b>, which includes savings from earlier years. See below.`;
+if(!D.cash.length){document.getElementById('cash').previousElementSibling.style.display='none';document.getElementById('cash').style.display='none';document.getElementById('cashnote').style.display='none'}
+const C=D.cash,CT=C.reduce((a,c)=>a+c[1],0),OUTM=(A[0][1]+A[1][1])/n,SPM=A[0][1]/n;
+document.querySelector('#cash tbody').innerHTML=C.map(c=>`<tr><td>${c[0]}</td><td class="r">${inr(c[1])}</td></tr>`).join('');
+document.querySelector('#cash tfoot').innerHTML=`<tr style="font-weight:600"><td>Total</td><td class="r">${inr(CT)}</td></tr>`;
+document.getElementById('cashnote').textContent=`Covers about ${(CT/OUTM).toFixed(1)} months of average outflow (${inr(OUTM)}/month incl. family & fees), or ${(CT/SPM).toFixed(1)} months of spending alone. Balances as entered by you, not from SMS.`;
+document.getElementById('flags').innerHTML=D.flags.map(f=>`<div class="flag">${f}</div>`).join('')||'<p class="note">Nothing flagged.</p>';
+const V=D.invest;document.querySelector('#inv tbody').innerHTML=`<tr><td>${D.invest_label}</td><td class="r">${inr(V.india_out)}</td><td class="r">${inr(V.india_in)}</td><td class="r"><b>${inr(V.india_out-V.india_in)}</b></td></tr><tr><td>Abroad (outward remittances)</td><td class="r">${inr(V.abroad)}</td><td class="r">—</td><td class="r"><b>${inr(V.abroad)}</b></td></tr><tr style="font-weight:600"><td>Total</td><td class="r">${inr(V.india_out+V.abroad)}</td><td class="r">${inr(V.india_in)}</td><td class="r">${inr(V.india_out-V.india_in+V.abroad)}</td></tr>`;
+document.getElementById('invnote').textContent=`Money flows only, not current market value. Remittances abroad: ${V.abroad_list.map(x=>x[0]+' '+inr(x[1])).join(' · ')}.`;})();
+(function(){const svg=document.getElementById('shop'),W=svg.clientWidth||900,H=240,P={l:52,r:70,t:14,b:26},B=D.shop_budget;
+const v=D.months.map(m=>D.shopping[m]);const max=Math.max(...v,B)*1.05,step=max>6e4?2e4:1e4,top=Math.ceil(max/step)*step,y=x=>P.t+(H-P.t-P.b)*(1-x/top),bw=(W-P.l-P.r)/n;let s='';
+for(let t=0;t<=top;t+=step)s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${P.l-6}" y="${y(t)+4}" text-anchor="end">${short(t)}</text>`;
+D.months.forEach((m,i)=>{const x=P.l+i*bw+bw*.2,w=bw*.6,a=v[i];if(a>0)s+=`<path class="bar" d="M${x},${y(0)}V${y(a)+4}q0,-4 4,-4h${w-8}q4,0 4,4V${y(0)}z"/>`;
+ if(a>B)s+=`<text x="${x+w/2}" y="${y(a)-5}" text-anchor="middle" style="fill:var(--text-primary)">${short(a)}</text>`;
+ s+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${mname(m)}</text><rect class="hit" x="${P.l+i*bw}" y="${P.t}" width="${bw}" height="${H-P.t-P.b}" fill="transparent" data-i="${i}"/>`;});
+s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(B)}" y2="${y(B)}" stroke="var(--text-secondary)" stroke-width="2" stroke-dasharray="6 4"/><text x="${W-P.r+6}" y="${y(B)+4}" style="fill:var(--text-primary)">${short(B)} budget</text>`;
+svg.innerHTML=s;svg.querySelectorAll('.hit').forEach(r=>{const i=+r.dataset.i;r.onmousemove=e=>showTip(e,`<b>${mname(D.months[i])}</b><br>Shopping: ${inr(v[i])}<br>${v[i]>B?'Over budget by '+inr(v[i]-B):'Under budget by '+inr(B-v[i])}`);r.onmouseleave=hideTip});
+const over=v.filter(a=>a>B).length,tot=v.reduce((a,b)=>a+b,0);
+document.getElementById('shopnote').textContent=`${over} of ${n} months over the ${inr(B)} budget · 12-month shopping ${inr(tot)} vs budget ${inr(B*n)} (${tot>B*n?'over by '+inr(tot-B*n):'under by '+inr(B*n-tot)}).`;})();
+const q=document.getElementById('q'),fc=document.getElementById('fc');
+fc.innerHTML+=D.cats.map(c=>`<option>${c[0]}</option>`).join('');
+function render(){const s=q.value.toUpperCase(),c=fc.value;const rows=D.tx.filter(t=>(!c||t[2]==c)&&(!s||t[1].toUpperCase().includes(s)));
+document.querySelectorAll('.crow').forEach(r=>r.classList.toggle('sel',r.dataset.c==c));
+document.getElementById('cnt').textContent=`${rows.length} txns · ${inr(rows.reduce((a,t)=>a+t[3],0))}`;
+document.querySelector('#tx tbody').innerHTML=rows.map(t=>`<tr><td>${t[0]}</td><td>${t[1]}${t[5]?' <span class="note">('+t[5]+')</span>':''}</td><td>${t[2]}</td><td class="note">${t[4]}</td><td class="r">${t[3].toLocaleString('en-IN',{maximumFractionDigits:2})}</td></tr>`).join('')}
+q.oninput=render;fc.onchange=render;document.getElementById('clr').onclick=()=>{q.value='';fc.value='';render()};render();
+</script></body></html>

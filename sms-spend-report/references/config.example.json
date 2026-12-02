@@ -1,0 +1,27 @@
+{
+ "start": "2025-12", "end": "2026-12",
+ "self_names": ["YOUR FULL NAME AS BANKS PRINT IT", "SHORT FORM"],
+ "fx": {"USD": 88.0, "EUR": 100.0},
+ "move_rules": [
+  ["Transfers to spouse", "^SPOUSE NAME$"],
+  ["Own-account transfer", "IMPS/P2A/\\d+/YOURNAME"]
+ ],
+ "cat_rules": [
+  ["Education – Child A", "SCHOOL NAME|VAN DRIVER NAME"],
+  ["Pet care (dog walker)", "WALKER NAME"],
+  ["Household help", "MAID NAME|COOK NAME"]
+ ],
+ "group_of_category": {"Household help": "Home, utilities & transport"},
+ "family_categories": ["Transfers to spouse"],
+ "family_desc": "spouse",
+ "income_rules": [
+  ["salary", "", "INR ([\\d,.]+) credited to .*?NEFT/\\w+/EMPLOYERCODE"],
+  ["dividends", "", "INR ([\\d,.]+) credited .*?ACH-CR"],
+  ["redemption", "", "INR ([\\d,.]+) credited .*?NEFT/\\w+/(?:ZERODHA|GROWW|NSE)"],
+  ["oneoff", "Car sale", "INR ([\\d,.]+) deposited .*?RTGS Cr-\\w+-BUYER NAME"]
+ ],
+ "invest_label": "India (brokers / mutual funds)",
+ "shop_budget": 15000,
+ "cash": [["Savings account", 400000], ["Liquid fund", 1000000]],
+ "flags": ["<b>Card XX1234</b> sends no per-purchase SMS, so its spending is not visible here."]
+}

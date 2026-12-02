@@ -1,0 +1,8 @@
+sms_data/
+*.csv
+inbox_raw.txt
+config.json
+report/
+*.html
+!sms-spend-report/assets/report_template.html
+__pycache__/
