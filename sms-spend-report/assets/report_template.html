@@ -29,7 +29,7 @@ input,select,button{font:inherit;padding:5px 8px;border-radius:6px;border:1px so
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 </style></head>
 <body class="viz-root"><main>
-<h1>Household spend, from bank &amp; card SMS</h1>
+<h1 id="title">Household spend, from bank &amp; card SMS</h1>
 <p class="sub" id="period"></p>
 <div class="tiles" id="tiles"></div>
 
@@ -45,7 +45,7 @@ input,select,button{font:inherit;padding:5px 8px;border-radius:6px;border:1px so
 <h2 style="margin-top:18px">Cash &amp; liquid funds today</h2>
 <table id="cash"><thead><tr><th>Where</th><th class="r">₹</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
 <p class="note" id="cashnote"></p>
-<h2 style="margin-top:18px">Investments</h2>
+<h2 style="margin-top:18px" id="invh">Investments</h2>
 <table id="inv"><thead><tr><th>Where</th><th class="r">Put in</th><th class="r">Taken out</th><th class="r">Net</th></tr></thead><tbody></tbody></table>
 <p class="note" id="invnote"></p></div>
 
@@ -125,7 +125,7 @@ svg.innerHTML=h;
 svg.querySelectorAll('.sl').forEach(el=>{const x=A[+el.dataset.i];el.onmousemove=e=>{svg.querySelectorAll('.sl').forEach(o=>o.style.opacity=o===el?1:.45);showTip(e,`<b>${x[0]}</b><br>${inr(x[1])} · ${Math.round(100*x[1]/I)}% of income`)};el.onmouseleave=()=>{hideTip();svg.querySelectorAll('.sl').forEach(o=>o.style.opacity=1)}});
 document.querySelector('#alloc tbody').innerHTML=A.map(x=>`<tr><td><span class="sw" style="background:${x[2]}"></span>${x[0]}</td><td class="r">${inr(x[1])}</td><td class="r">${Math.round(100*x[1]/I)}%</td></tr>`).join('');
 document.querySelector('#alloc tfoot').innerHTML=`<tr style="font-weight:600"><td>Total (income + one-off receipts)</td><td class="r">${inr(S)}</td><td class="r">${Math.round(100*S/I)}%</td></tr>`;
-document.getElementById('allocnote').innerHTML=`Income (normalised) ${inr(I)}`+(D.receipts.length?` + one-off receipts ${D.receipts.map(r=>r[0]+' '+inr(r[1])).join(', ')}`:'')+` = ${inr(D.alloc_sources)} available. Percentages are of income, so together they can exceed 100% when one-off receipts (like an asset sale) paid for part of it.<br><b>Added to savings this year</b> is this year's flow only (estimated). Your total cash &amp; liquid today is <b>${inr(D.cash.reduce((a,c)=>a+c[1],0))}</b>, which includes savings from earlier years. See below.`;
+document.getElementById('allocnote').innerHTML=`Income (normalised) ${inr(I)}`+(D.receipts.length?` + one-off receipts ${D.receipts.map(r=>r[0]+' '+inr(r[1])).join(', ')}`:'')+` = ${inr(D.alloc_sources)} available. Percentages are of income, so together they can exceed 100% when one-off receipts (like an asset sale) paid for part of it.`+(D.cash.length?`<br><b>Added to savings this year</b> is this year's flow only (estimated). Your total cash &amp; liquid today is <b>${inr(D.cash.reduce((a,c)=>a+c[1],0))}</b>, which includes savings from earlier years. See below.`:'')+``;
 if(!D.cash.length){document.getElementById('cash').previousElementSibling.style.display='none';document.getElementById('cash').style.display='none';document.getElementById('cashnote').style.display='none'}
 const C=D.cash,CT=C.reduce((a,c)=>a+c[1],0),OUTM=(A[0][1]+A[1][1])/n,SPM=A[0][1]/n;
 document.querySelector('#cash tbody').innerHTML=C.map(c=>`<tr><td>${c[0]}</td><td class="r">${inr(c[1])}</td></tr>`).join('');
@@ -133,6 +133,8 @@ document.querySelector('#cash tfoot').innerHTML=`<tr style="font-weight:600"><td
 document.getElementById('cashnote').textContent=`Covers about ${(CT/OUTM).toFixed(1)} months of average outflow (${inr(OUTM)}/month incl. family & fees), or ${(CT/SPM).toFixed(1)} months of spending alone. Balances as entered by you, not from SMS.`;
 document.getElementById('flags').innerHTML=D.flags.map(f=>`<div class="flag">${f}</div>`).join('')||'<p class="note">Nothing flagged.</p>';
 const V=D.invest;document.querySelector('#inv tbody').innerHTML=`<tr><td>${D.invest_label}</td><td class="r">${inr(V.india_out)}</td><td class="r">${inr(V.india_in)}</td><td class="r"><b>${inr(V.india_out-V.india_in)}</b></td></tr><tr><td>Abroad (outward remittances)</td><td class="r">${inr(V.abroad)}</td><td class="r">—</td><td class="r"><b>${inr(V.abroad)}</b></td></tr><tr style="font-weight:600"><td>Total</td><td class="r">${inr(V.india_out+V.abroad)}</td><td class="r">${inr(V.india_in)}</td><td class="r">${inr(V.india_out-V.india_in+V.abroad)}</td></tr>`;
+if(D.title){document.getElementById('title').textContent=D.title;document.title=D.title}
+if((D.hide||[]).includes('investments'))['invh','inv','invnote'].forEach(i=>document.getElementById(i).style.display='none');
 document.getElementById('invnote').textContent=`Money flows only, not current market value. Remittances abroad: ${V.abroad_list.map(x=>x[0]+' '+inr(x[1])).join(' · ')}.`;})();
 (function(){const svg=document.getElementById('shop'),W=svg.clientWidth||900,H=240,P={l:52,r:70,t:14,b:26},B=D.shop_budget;
 const v=D.months.map(m=>D.shopping[m]);const max=Math.max(...v,B)*1.05,step=max>6e4?2e4:1e4,top=Math.ceil(max/step)*step,y=x=>P.t+(H-P.t-P.b)*(1-x/top),bw=(W-P.l-P.r)/n;let s='';

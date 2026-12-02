@@ -36,7 +36,6 @@ for y, m in months:
     upi(d(y, m, 3), 25000, 'ZERODHA BROKING LTD')                   # monthly investing
 card(d(2025, 12, 14), 72000, 'STAR HEALTH INSURANCE')
 card(d(2026, 10, 2), 145000, 'MAKEMYTRIP'); card(d(2026, 10, 12), 38000, 'COASTAL BAY RESORT')
-add('VM-HDFCBK', d(2026, 5, 10), "INR 2,00,000.00 debited from HDFC Bank XX9012 on 10-May-26. Info: OUTWARD REMIT LRS. Avl Bal")
 with open(sys.argv[1], 'w') as f:
     for i, (s, w, b) in enumerate(sorted(out, key=lambda x: x[1])):
         f.write(f"Row: {i} _id={i+1}, address={s}, date={int(w.timestamp()*1000)}, body={b}\n")

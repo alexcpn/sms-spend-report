@@ -14,7 +14,7 @@ Turn the bank, card and UPI SMS on your Android phone into a **private household
   - a searchable table of every transaction.
 - Your personal rules (who's who, salary pattern, balances, budgets) live in a `config.json` next to *your* data, never in the skill.
 
-![Example report built from fictional demo data](docs/report.png)
+![Example Report](docs/report.png)
 <sub>Example report built from **fictional** demo data (`examples/`). No real person's finances are shown. The live HTML also has hover tooltips, category and payee tables, a "things to check" list and a searchable transaction table.</sub>
 
 ## Try it without your own data

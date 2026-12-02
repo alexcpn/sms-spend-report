@@ -90,6 +90,8 @@ data['invest'] = dict(india_out=round(india_out), india_in=round(redeemed), abro
   abroad_list=[[t['datetime'][:10], round(f(t))] for t in move if t['category'] == 'Foreign remittance'])
 data['invest_label'] = cfg.get('invest_label', 'India (brokers / mutual funds)')
 data['cash'] = cfg.get('cash', [])
+data['title'] = cfg.get('title', '')
+data['hide'] = cfg.get('hide', [])  # e.g. ["investments"] to leave that table out
 
 # ---- things to check: automatic + from config
 flags = list(cfg.get('flags', []))

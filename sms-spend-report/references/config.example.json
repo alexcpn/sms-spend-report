@@ -23,5 +23,7 @@
  "invest_label": "India (brokers / mutual funds)",
  "shop_budget": 15000,
  "cash": [["Savings account", 400000], ["Liquid fund", 1000000]],
+ "title": "",
+ "hide": [],
  "flags": ["<b>Card XX1234</b> sends no per-purchase SMS, so its spending is not visible here."]
 }
