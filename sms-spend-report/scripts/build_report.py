@@ -83,7 +83,7 @@ uses = [['Spending', sum(data['monthly'].values()), 'var(--p1)'],
         ['Invested in India (net)', max(india_out - redeemed, 0), 'var(--p5)']]
 sources = inc_total + sum(oneoff.values()) + max(redeemed - india_out, 0)
 uses.append(['Added to savings this year', max(sources - sum(u[1] for u in uses), 0), 'var(--p6)'])
-data['alloc'] = [[a, round(b), c] for a, b, c in uses]
+data['alloc'] = [[a, round(b), c] for a, b, c in uses if round(b) > 0 or a in ('Spending', 'Family & fees')]
 data['alloc_income'] = round(inc_total); data['alloc_sources'] = round(sources)
 data['receipts'] = data['oneoff']
 data['invest'] = dict(india_out=round(india_out), india_in=round(redeemed), abroad=round(mv['Foreign remittance']),

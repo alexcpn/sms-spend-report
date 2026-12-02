@@ -1,0 +1,17 @@
+{
+ "start": "2025-12", "end": "2026-12",
+ "self_names": ["ARJUN VERMA"],
+ "fx": {"USD": 88.0},
+ "move_rules": [["Transfers to spouse", "^PRIYA VERMA$"]],
+ "cat_rules": [["Household help", "^RAMESH KUMAR$"], ["Education – university", "NORTHFIELD"], ["Education – school", "GREENWOOD"]],
+ "group_of_category": {"Household help": "Home, utilities & transport"},
+ "family_categories": ["Transfers to spouse"],
+ "family_desc": "spouse",
+ "income_rules": [
+  ["salary", "", "INR ([\\d,.]+) credited to A/c no\\. XX\\d+ on .*?NEFT/\\w+/ACMECORP"],
+  ["dividends", "", "INR ([\\d,.]+) credited .*?ACH-CR"]
+ ],
+ "shop_budget": 15000,
+ "cash": [["Savings account", 350000], ["Liquid fund", 600000]],
+ "flags": []
+}

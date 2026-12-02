@@ -14,6 +14,20 @@ Turn the bank, card and UPI SMS on your Android phone into a **private household
   - a searchable table of every transaction.
 - Your personal rules (who's who, salary pattern, balances, budgets) live in a `config.json` next to *your* data, never in the skill.
 
+![Example report built from fictional demo data](docs/report.png)
+<sub>Example report built from **fictional** demo data (`examples/`). No real person's finances are shown. The live HTML also has hover tooltips, category and payee tables, a "things to check" list and a searchable transaction table.</sub>
+
+## Try it without your own data
+
+```bash
+python3 examples/make_demo_sms.py demo_raw.txt          # a fictional household's year of bank SMS
+S=sms-spend-report/scripts; C=examples/demo_config.json
+python3 $S/parse_raw.py demo_raw.txt inbox.csv
+python3 $S/extract_txns.py inbox.csv txns.csv $C
+python3 $S/categorize.py txns.csv txns_cat.csv $C
+python3 $S/build_report.py txns_cat.csv inbox.csv $C demo_report.html   # open in a browser
+```
+
 ## ⚠️ Disclaimer — read before running
 
 **Your SMS inbox is one of the most sensitive things you own.** Besides every payment, it holds account numbers, balances, OTPs, names of family members and the people you pay. When you run this skill, an AI agent reads that data and sends parts of it to its model provider.
