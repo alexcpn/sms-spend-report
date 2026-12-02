@@ -14,6 +14,22 @@ Turn the bank, card and UPI SMS on your Android phone into a **private household
   - a searchable table of every transaction.
 - Your personal rules (who's who, salary pattern, balances, budgets) live in a `config.json` next to *your* data, never in the skill.
 
+## ⚠️ Disclaimer — read before running
+
+**Your SMS inbox is one of the most sensitive things you own.** Besides every payment, it holds account numbers, balances, OTPs, names of family members and the people you pay. When you run this skill, an AI agent reads that data and sends parts of it to its model provider.
+
+**Use only an AI model and provider you trust with your bank statements:**
+- ✅ Use it with **Claude Code** (Anthropic) or a comparable first-party tool or API from a major provider, such as OpenAI, with an account whose data-retention and training settings you have checked.
+- ❌ Avoid model routers or aggregators that send your prompts to unknown or free third-party hosts, and models from providers whose logging, retention or security you can't verify. This applies even when the client tool itself is fine (for example OpenCode or other open-source agents pointed at such a backend). You don't know who stores your prompts, for how long, or how well they're protected against a breach.
+- ❌ Don't run it on a shared or work computer, or one you don't control.
+
+**Also:**
+- **SMS content is untrusted input.** Spam and phishing SMS sit in the same inbox and can contain text designed to manipulate an AI agent. Run it with an agent that asks before taking actions (Claude Code's default permission prompts), and don't approve actions you didn't ask for. This matters most for anything that touches your browser, accounts or payments.
+- **Everything stays local by design.** The scripts make no network calls. Keep `sms_data/`, `config.json` and the HTML report private, never commit them (the `.gitignore` blocks them), and delete the raw dump when you're done if you don't need it.
+- **The numbers can be wrong.** SMS formats vary and some payments send no SMS at all. Check the important figures against your bank statements before you rely on them.
+- **Not financial, tax or legal advice.** The report and any suggestions are informational only. Talk to a qualified adviser for decisions.
+- **No warranty.** It's provided as is under the MIT licence. You use it at your own risk, and the authors aren't liable for data exposure, losses or decisions made from its output.
+
 ## Install
 
 ```bash
@@ -50,7 +66,6 @@ The report contains your whole financial life. Keep `sms_data/`, `config.json` a
 - Foreign-currency charges use approximate rates.
 - Banks change their SMS formats. The skill tells Claude to check for missed messages and add patterns, and PRs with new bank formats are welcome.
 
-Not financial advice.
 
 ## License
 
