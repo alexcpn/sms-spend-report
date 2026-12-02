@@ -2,7 +2,7 @@
 
 Turn the bank, card and UPI SMS on your Android phone into a **private household spending report**, then work through it with Claude to correct categories and cut costs.
 
-- Exports SMS over USB with `adb`. **Nothing leaves your machine**: no bank login, no aggregator, no cloud.
+- Exports SMS over USB with `adb`. **No bank login, no aggregator, no third-party app:** the scripts make no network calls and the report is a local file. The AI agent does send what it reads (SMS snippets, payee names, amounts and your answers) to its model provider. See the disclaimer below.
 - Parses debit SMS from common Indian banks and payment apps (ICICI, Axis, HDFC, IDFC FASTag, PhonePe and UPI), removes duplicate alerts, and separates *spending* from money that only *moved* (card-bill payments, own-account transfers, investments, tax).
 - Builds a single self-contained HTML report:
   - income vs monthly spending, stacked by category;
@@ -39,7 +39,7 @@ python3 $S/build_report.py txns_cat.csv inbox.csv $C demo_report.html   # open i
 
 **Also:**
 - **SMS content is untrusted input.** Spam and phishing SMS sit in the same inbox and can contain text designed to manipulate an AI agent. Run it with an agent that asks before taking actions (Claude Code's default permission prompts), and don't approve actions you didn't ask for. This matters most for anything that touches your browser, accounts or payments.
-- **Everything stays local by design.** The scripts make no network calls. Keep `sms_data/`, `config.json` and the HTML report private, never commit them (the `.gitignore` blocks them), and delete the raw dump when you're done if you don't need it.
+- **What leaves your machine.** The scripts make no network calls, but the agent sends the text it reads to its model provider: SMS lines it inspects while fixing formats, payee names and amounts, and everything you tell it. To limit this, ask it to work from summaries (counts and templates with numbers masked) rather than printing raw SMS. Keep `sms_data/`, `config.json` and the HTML report private, never commit them (the `.gitignore` blocks them), and delete the raw dump when you're done if you don't need it.
 - **The numbers can be wrong.** SMS formats vary and some payments send no SMS at all. Check the important figures against your bank statements before you rely on them.
 - **Not financial, tax or legal advice.** The report and any suggestions are informational only. Talk to a qualified adviser for decisions.
 - **No warranty.** It's provided as is under the MIT licence. You use it at your own risk, and the authors aren't liable for data exposure, losses or decisions made from its output.
